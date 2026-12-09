@@ -12,35 +12,8 @@ MDIR := $(realpath $(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 $(info -- KDIR: $(KDIR))
 $(info -- MDIR: $(MDIR))
 
-ifndef KSU_VERSION
-GIT := $(shell PATH="$$PATH":/usr/bin:/usr/local/bin command -v git 2>/dev/null)
-ifneq ($(GIT),)
-GIT_ROOT := $(shell cd "$(MDIR)" && $(GIT) rev-parse --show-toplevel 2>/dev/null)
-ifneq ($(GIT_ROOT),)
-ifneq ($(srctree),)
-KERNEL_GIT_ROOT := $(shell cd "$(srctree)" && $(GIT) rev-parse --show-toplevel 2>/dev/null)
-endif
-ifneq ($(GIT_ROOT),$(KERNEL_GIT_ROOT))
-$(shell cd "$(GIT_ROOT)" && [ -f .git/shallow ] && $(GIT) fetch --unshallow 2>/dev/null || true)
-KSU_GIT_VERSION := $(shell cd "$(GIT_ROOT)" && $(GIT) rev-list --count HEAD 2>/dev/null)
-ifneq ($(KSU_GIT_VERSION),)
-KSU_VERSION := $(shell expr 30000 + $(KSU_GIT_VERSION))
-$(info -- KernelSU: Git repo detected at $(GIT_ROOT))
-endif
-endif
-endif
-else
-$(warning -- KernelSU: Git not detected, make sure git is installed in your PATH!)
-endif
-endif
-
-ifndef KSU_VERSION
-$(warning -- KernelSU: KSU_GIT_VERSION not defined! It is better to make KernelSU a git repository!)
-KSU_VERSION := 16
-endif
-
-$(info -- KernelSU version: $(KSU_VERSION))
-CFLAGS_ksu.o += -DKSU_VERSION=$(KSU_VERSION)
+# compliant to last upstream kernel change as of d83cdac
+CFLAGS_ksu.o += -DKSU_VERSION=32762
 
 KSU_PACKAGE_NAME := me.weishu.kernelsu
 KSU_EXPECTED_SIZE := 0x033b
